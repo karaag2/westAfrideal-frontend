@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WestAfriDeal (interface)
 
-## Getting Started
+Interface d'un comparateur de prix pour les annonces Facebook Marketplace en Afrique de l'Ouest. On cherche un article dans plusieurs villes, puis on compare les prix trouvés.
 
-First, run the development server:
+**Démo :** https://west-afrideal.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![Page d'accueil de WestAfriDeal](docs/apercu.webp)
+
+Ce dépôt contient uniquement l'interface. La collecte des annonces est faite par une API Django séparée, dans un dépôt privé.
+
+## Ce que fait l'interface
+
+- **Recherche :** mot-clé, une ou plusieurs villes, prix minimum et maximum.
+- **Résultats :** tri par prix ou par ville, chargement progressif au défilement, fiche dans une fenêtre, lien vers l'annonce d'origine.
+- **Cache local :** la dernière recherche est gardée 10 minutes dans le navigateur pour ne pas solliciter l'API pour rien.
+- **Thèmes :** clair, sombre et trois palettes de couleurs.
+
+## Stack
+
+Next.js 16 (App Router, routes parallèles et interceptées), React 19, TypeScript, Tailwind CSS 4, Radix UI.
+
+## Architecture
+
+```text
+app/
+  page.tsx                 page de présentation
+  LookForProduct/          recherche, en routes parallèles :
+    @Navigation/           formulaire
+    @ResultPage/           résultats
+    @modal/                fiche produit
+  api/search/route.ts      relais vers l'API de collecte
+src/components/            formulaire, résultats, fiche, contexte de recherche
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Le navigateur n'appelle jamais l'API de collecte. Il passe par `app/api/search`, qui ajoute la clé côté serveur, de sorte qu'elle n'arrive pas dans le code client.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Lancer en local
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Prérequis : Node.js 20.9 ou plus récent, et pnpm.
 
-## Learn More
+```bash
+git clone https://github.com/karaag2/westAfrideal-frontend.git
+cd westAfrideal-frontend
+pnpm install
+pnpm dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Variables d'environnement, dans `.env.local` :
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Rôle |
+|---|---|
+| `BACKEND_API_URL` | Adresse de l'API de collecte. Par défaut : `http://127.0.0.1:8000/api/scrape/` |
+| `BACKEND_API_KEY` | Clé envoyée à l'API dans l'en-tête `X-API-KEY` |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Sans API disponible, la page de présentation fonctionne mais la recherche renvoie une erreur.
 
-## Deploy on Vercel
+## Statut
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Prototype. Les prix, le témoignage et les chiffres de la page de présentation sont des exemples. L'API de collecte fonctionne en local et a été testée avec un petit groupe, à travers un tunnel ngrok. Elle n'est pas encore en production, car Facebook bloque les serveurs de data center : sur la démo en ligne, la recherche n'est donc pas disponible.
