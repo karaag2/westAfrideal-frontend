@@ -56,4 +56,4 @@ Sans API disponible, la page de présentation fonctionne mais la recherche renvo
 
 ## Statut
 
-Prototype. Les prix, le témoignage et les chiffres de la page de présentation sont des exemples. Disponibilité de l'API de collecte en ligne : [à confirmer].
+Prototype. Les prix, le témoignage et les chiffres de la page de présentation sont des exemples. L'API de collecte fonctionne en local et a été testée avec un petit groupe, à travers un tunnel ngrok. Elle n'est pas encore en production, car Facebook bloque les serveurs de data center : sur la démo en ligne, la recherche n'est donc pas disponible.
